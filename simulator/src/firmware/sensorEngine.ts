@@ -1,7 +1,7 @@
 // Faithful TypeScript port of STM32G431KB Weather Station sensor math & firmware constants
 // Sources: Core/Inc/app_config.h, Core/Src/bme680.c, Core/Src/ltr390.c, Core/Src/sd_logger.c, Core/Src/main.c
 
-export const FW_VERSION = '1.0.0';
+export const FW_VERSION = '1.0.1';
 
 export const APP_CONFIG = {
   BME680_I2C_ADDR: 0x77,
@@ -12,7 +12,7 @@ export const APP_CONFIG = {
   BME680_GAS_DUR: 150,
   BTN_LED_LUX_THRESH: 20.0,
   SD_LOG_FILENAME: 'WEATHER.CSV',
-  ENABLE_SD_LOGGING: false, // #define ENABLE_SD_LOGGING 0 (disabled for v1.0.0)
+  ENABLE_SD_LOGGING: false, // #define ENABLE_SD_LOGGING 0 (disabled for v1.0.1)
 } as const;
 
 export type StationMode = 'indoor' | 'outdoor';

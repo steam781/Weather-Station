@@ -469,7 +469,7 @@ export const WiringRouterPanel: React.FC = () => {
       <div className="flex flex-wrap gap-2">
         {(
           [
-            { id: 'v1', label: 'v1.0.0 Active (12 Wires)' },
+            { id: 'v1', label: 'v1.0.1 Active (12 Wires)' },
             { id: 'tft', label: 'ILI9341 TFT (SPI1)' },
             { id: 'i2c', label: 'BME680 + LTR390 (I2C2)' },
             { id: 'sd', label: 'MicroSD (v1.1)' },

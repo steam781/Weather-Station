@@ -526,3 +526,34 @@ void ILI9341_DrawString(ILI9341_Dev *dev, uint16_t x, uint16_t y, const char *st
         str++;
     }
 }
+
+void ILI9341_DrawStringBox(ILI9341_Dev *dev, uint16_t x, uint16_t y, uint16_t box_w,
+                           const char *str, uint16_t color, uint16_t bg_color, uint8_t size)
+{
+    if (str == NULL || box_w == 0) return;
+    if (x >= dev->width || y >= dev->height) return;
+    if (size == 0) size = 1;
+
+    uint16_t char_w = 6 * size;
+    uint16_t char_h = 8 * size;
+    uint16_t max_w  = dev->width - x;
+    if (box_w > max_w) box_w = max_w;
+    uint16_t x_end = x + box_w;
+
+    if ((y + (7 * size)) > dev->height) return;
+
+    uint16_t cur_x = x;
+    while (*str && *str != '\n' && *str != '\r') {
+        if ((cur_x + char_w) > x_end) {
+            break; /* Clip to box width — never wrap outside the field */
+        }
+        ILI9341_DrawChar(dev, cur_x, y, *str, color, bg_color, size);
+        cur_x += char_w;
+        str++;
+    }
+
+    /* Erase any stale pixels to the right of the new string inside the box */
+    if (cur_x < x_end) {
+        ILI9341_FillRect(dev, cur_x, y, x_end - cur_x, char_h, bg_color);
+    }
+}

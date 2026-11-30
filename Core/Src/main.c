@@ -39,7 +39,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define FW_VERSION  "1.0.0"
+#define FW_VERSION  "1.0.1"
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -109,7 +109,7 @@ static void TFT_DrawDashboardLayout(void)
 
     /* Header Bar */
     ILI9341_FillRect(&tft, 0, 0, tft.width, 30, ILI9341_NAVY);
-    ILI9341_DrawString(&tft, 10, 8, "WEATHER STATION v1.0", ILI9341_WHITE, ILI9341_NAVY, 2);
+    ILI9341_DrawString(&tft, 10, 8, "WEATHER STATION v" FW_VERSION, ILI9341_WHITE, ILI9341_NAVY, 2);
 
     /* Cards Outline / Divider Lines */
     ILI9341_DrawHLine(&tft, 0, 31, tft.width, ILI9341_DARKCYAN);
@@ -136,46 +136,61 @@ static void TFT_UpdateDashboardValues(const BME680_Data *bd, const LTR390_Data *
 {
     char buf[32];
 
+    /* Left column value box: x = 10..157 (w = 148, clear of divider at x = 160) */
+    /* Right column value box: x = 170..319 (w = 150, up to screen edge x = 320) */
+
     /* Temperature */
     snprintf(buf, sizeof(buf), "%5.1f C", bd->temperature);
-    ILI9341_DrawString(&tft, 10, 52, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
+    ILI9341_DrawStringBox(&tft, 10, 52, 148, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
 
     /* Humidity */
     snprintf(buf, sizeof(buf), "%5.1f %%", bd->humidity);
-    ILI9341_DrawString(&tft, 10, 98, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
+    ILI9341_DrawStringBox(&tft, 10, 98, 148, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
 
     /* Pressure */
     snprintf(buf, sizeof(buf), "%6.1f hPa", bd->pressure);
-    ILI9341_DrawString(&tft, 10, 152, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
+    ILI9341_DrawStringBox(&tft, 10, 152, 148, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
 
     /* Dew Point */
     snprintf(buf, sizeof(buf), "%5.1f C", bd->dew_point);
-    ILI9341_DrawString(&tft, 10, 198, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
+    ILI9341_DrawStringBox(&tft, 10, 198, 148, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
 
     /* Ambient Light (Lux) */
     snprintf(buf, sizeof(buf), "%5.0f Lux", ld->lux);
-    ILI9341_DrawString(&tft, 170, 52, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
+    ILI9341_DrawStringBox(&tft, 170, 52, 150, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
 
     /* UV Index */
-    snprintf(buf, sizeof(buf), "%4.1f UV ", ld->uv_index);
-    ILI9341_DrawString(&tft, 170, 98, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
+    snprintf(buf, sizeof(buf), "%4.1f UV", ld->uv_index);
+    ILI9341_DrawStringBox(&tft, 170, 98, 150, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
 
     /* Air Quality (IAQ) */
     if (bd->gas_valid) {
-        snprintf(buf, sizeof(buf), "%3.0f %-6s", bd->iaq_score, bd->iaq_text);
+        const char *iaq_text = (bd->iaq_text != NULL) ? bd->iaq_text : "N/A";
+        snprintf(buf, sizeof(buf), "%3.0f %s", bd->iaq_score, iaq_text);
         uint16_t iaq_color = (bd->iaq_score <= 50.0f) ? ILI9341_GREEN :
                              (bd->iaq_score <= 100.0f) ? ILI9341_YELLOW : ILI9341_ORANGE;
-        ILI9341_DrawString(&tft, 170, 152, buf, iaq_color, ILI9341_BLACK, 2);
+        if (strlen(buf) <= 12) {
+            /* Fits in 150 px (12 chars at size 2) on a single line */
+            ILI9341_DrawStringBox(&tft, 170, 152, 150, buf, iaq_color, ILI9341_BLACK, 2);
+        } else {
+            /* Long labels ("Sensitive", "Unhealthy", "Very Unhealthy", "Hazardous"):
+               draw score in size 2 + full label in size 1 without wrapping or flicker */
+            snprintf(buf, sizeof(buf), "%3.0f", bd->iaq_score);
+            ILI9341_DrawStringBox(&tft, 170, 152, 42, buf, iaq_color, ILI9341_BLACK, 2);
+            ILI9341_FillRect(&tft, 212, 152, 108, 4, ILI9341_BLACK);
+            ILI9341_DrawStringBox(&tft, 212, 156, 108, iaq_text, iaq_color, ILI9341_BLACK, 1);
+            ILI9341_FillRect(&tft, 212, 163, 108, 5, ILI9341_BLACK);
+        }
     } else {
-        ILI9341_DrawString(&tft, 170, 152, "Warmup... ", ILI9341_DARKGREY, ILI9341_BLACK, 2);
+        ILI9341_DrawStringBox(&tft, 170, 152, 150, "Warmup...", ILI9341_DARKGREY, ILI9341_BLACK, 2);
     }
 
     /* Gas Resistance */
     if (bd->gas_valid) {
         snprintf(buf, sizeof(buf), "%5.1f kOhm", bd->gas_resistance / 1000.0f);
-        ILI9341_DrawString(&tft, 170, 198, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
+        ILI9341_DrawStringBox(&tft, 170, 198, 150, buf, ILI9341_WHITE, ILI9341_BLACK, 2);
     } else {
-        ILI9341_DrawString(&tft, 170, 198, "--------- ", ILI9341_DARKGREY, ILI9341_BLACK, 2);
+        ILI9341_DrawStringBox(&tft, 170, 198, 150, "---------", ILI9341_DARKGREY, ILI9341_BLACK, 2);
     }
 }
 
@@ -238,6 +253,13 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 
+#ifdef DEBUG
+  HAL_DBGMCU_EnableDBGSleepMode();
+#endif
+
+  /* Board is awake and initializing — green LED ON */
+  BSP_LED_On(LED_GREEN);
+
   /* ── Startup banner over USART2 ──────────────────────────────────────── */
     printf("\r\n");
     printf("========================================\r\n");
@@ -292,6 +314,10 @@ int main(void)
     #else
         printf("MicroSD: Disabled (v%s)\r\n\r\n", FW_VERSION);
     #endif
+
+    /* Startup init complete — turn LED OFF before entering Sleep mode */
+    BSP_LED_Off(LED_GREEN);
+
   while (1)
   {
     /* USER CODE END WHILE */
@@ -301,6 +327,9 @@ int main(void)
     /* ── Periodic sensor read & display refresh (every SENSOR_POLL_MS) ── */
     if ((HAL_GetTick() - lastSensorRead) >= SENSOR_POLL_MS)
     {
+        /* Board is awake and actively working — green LED ON */
+        BSP_LED_On(LED_GREEN);
+
         lastSensorRead = HAL_GetTick();
 
         /* BME680 — forced mode T/P/H + Gas */
@@ -359,9 +388,12 @@ int main(void)
             printf("Sensor read error: BME680=%d, LTR390=%d\r\n", bs, ls);
         }
 
-        /* Heartbeat LED toggle */
-		BSP_LED_Toggle(LED_GREEN);
+        /* Work complete — turn green LED OFF before returning to Sleep mode */
+        BSP_LED_Off(LED_GREEN);
     }
+
+    /* Enter CPU Sleep mode until next interrupt (SysTick / RTC / button EXTI) */
+    HAL_PWR_EnterSLEEPMode(PWR_MAINREGULATOR_ON, PWR_SLEEPENTRY_WFI);
   }
   /* USER CODE END 3 */
 }

@@ -488,7 +488,7 @@ export function App() {
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                Disabled (v1.0.0)
+                Disabled (v{FW_VERSION})
               </button>
               <button
                 type="button"

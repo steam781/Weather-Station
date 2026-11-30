@@ -130,7 +130,7 @@ export const Ili9341Display: React.FC<Ili9341DisplayProps> = ({
         ctx,
         10,
         8,
-        portrait ? 'WEATHER v1.0' : 'WEATHER STATION v1.0',
+        portrait ? `WEATHER v${FW_VERSION}` : `WEATHER STATION v${FW_VERSION}`,
         C.WHITE,
         C.NAVY,
         2,

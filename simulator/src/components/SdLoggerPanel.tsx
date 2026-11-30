@@ -4,6 +4,7 @@ import {
   APP_CONFIG,
   CSV_HEADER,
   CsvLogRow,
+  FW_VERSION,
   formatCsvRow,
 } from '../firmware/sensorEngine';
 
@@ -42,7 +43,7 @@ export const SdLoggerPanel: React.FC<SdLoggerPanelProps> = ({
           <p className="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
             {enableSdLogging
               ? `${rows.length} rows · ${estimatedBytes} bytes · Next auto-append in ${nextLogInSec}s`
-              : 'ENABLE_SD_LOGGING = 0 · Disabled by default in v1.0.0'}
+              : `ENABLE_SD_LOGGING = 0 · Disabled by default in v${FW_VERSION}`}
           </p>
         </div>
 

@@ -1,6 +1,6 @@
-# STM32G431KB Portable Weather Station (`v1.0.0`)
+# STM32G431KB Portable Weather Station (`v1.0.1`)
 
-[![Release](https://img.shields.io/github/v/release/steam781/Weather-Station?label=firmware)](https://github.com/steam781/Weather-Station/releases/tag/v.1.0.0)
+[![Release](https://img.shields.io/github/v/release/steam781/Weather-Station?label=firmware)](https://github.com/steam781/Weather-Station/releases/tag/v1.0.1)
 [![Interactive Simulator & Wiring Guide](https://img.shields.io/badge/Live_Demo-Simulator_%26_Wiring_Canvas-06b6d4)](https://steam781.github.io/Weather-Station/)
 
 Embedded environmental monitoring station built on the **STMicroelectronics NUCLEO-G431KB** (`STM32G431KBT6` running at **170 MHz**). Reads temperature, humidity, barometric pressure, dew point, VOC gas resistance / IAQ, ambient light (Lux), and UV index over `I2C2`, renders a real-time 320×240 dashboard on an **ILI9341 TFT** over `SPI1` with automatic PWM backlight dimming, and streams formatted telemetry over USB UART at **115200 baud**.
@@ -17,7 +17,7 @@ Embedded environmental monitoring station built on the **STMicroelectronics NUCL
 | **Bosch BME680** Breakout | `I2C2` (`400 kHz`) | `0x77` — Temp, Humidity, Pressure, Dew Point, Gas/IAQ |
 | **Lite-On LTR-390UV-01** Breakout | `I2C2` (`400 kHz`) | `0x53` — Ambient Light (Lux) & UV Index |
 | **2.8" ILI9341 SPI TFT** (`320 × 240`) | `SPI1` (`10.625 MHz`) | Includes `TIM2_CH1` PWM backlight dimming |
-| **MicroSD Card Reader** *(v1.1)* | `SPI1` (shared) | Disabled in `v.1.0.0` (`ENABLE_SD_LOGGING 0`) |
+| **MicroSD Card Reader** *(v1.1)* | `SPI1` (shared) | Disabled in `v1.0.1` (`ENABLE_SD_LOGGING 0`) |
 | **4× Tactile Push Buttons + LED** *(v1.1)* | `EXTI` + `GPIO` | Internal pull-ups enabled; active-low to `GND` |
 
 ---
@@ -59,8 +59,8 @@ Seat the **NUCLEO-G431KB** into the breadboard with the **Micro-USB port at the 
 
 ## Flashing or Building Firmware
 
-### Option A: Flash Prebuilt Binaries (`v.1.0.0`)
-1. Download `Weather-Station.bin`, `Weather-Station.hex`, or `Weather-Station.elf` from [**Releases (`v.1.0.0`)**](https://github.com/steam781/Weather-Station/releases/tag/v.1.0.0).
+### Option A: Flash Prebuilt Binaries (`v1.0.1`)
+1. Download `Weather-Station.bin`, `Weather-Station.hex`, or `Weather-Station.elf` from [**Releases (`v1.0.1`)**](https://github.com/steam781/Weather-Station/releases/tag/v1.0.1).
 2. Connect the **NUCLEO-G431KB** via Micro-USB and flash using **STM32CubeProgrammer** (flash `.bin` to `0x08000000`, or load `.hex`/`.elf` directly).
 3. Open a serial terminal at **`115200` baud** (`8-N-1`, Flow Control: `None`).
 
@@ -68,7 +68,7 @@ Seat the **NUCLEO-G431KB** into the breadboard with the **Micro-USB port at the 
 1. Open the repository folder in **STM32CubeIDE** (`File → Open Projects from File System...`).
 2. Configure build flags in `Core/Inc/app_config.h`:
    * `OUTDOOR_MODE` (`0` = Indoor with BME680 VOC heater enabled; `1` = Outdoor with gas heater bypassed)
-   * `ENABLE_SD_LOGGING` (`0` in `v.1.0.0`; set to `1` once MicroSD hardware is connected)
+   * `ENABLE_SD_LOGGING` (`0` in `v1.0.1`; set to `1` once MicroSD hardware is connected)
 3. Build (`Ctrl + B`) and run (`Ctrl + F11`).
 
 ---

@@ -197,4 +197,19 @@ void ILI9341_DrawChar(ILI9341_Dev *dev, uint16_t x, uint16_t y, char c,
 void ILI9341_DrawString(ILI9341_Dev *dev, uint16_t x, uint16_t y, const char *str,
                         uint16_t color, uint16_t bg_color, uint8_t size);
 
+/**
+ * @brief  Draw a single-line ASCII string clipped to a fixed pixel width,
+ *         clearing any leftover trailing space in the box to bg_color
+ *         without wrapping onto the next line.
+ * @param  dev      Device handle.
+ * @param  x,y      Top-left coordinates.
+ * @param  box_w    Width of the field box in pixels.
+ * @param  str      Null-terminated string.
+ * @param  color    Text color (RGB565).
+ * @param  bg_color Background color (RGB565).
+ * @param  size     Scaling factor (1, 2, ...).
+ */
+void ILI9341_DrawStringBox(ILI9341_Dev *dev, uint16_t x, uint16_t y, uint16_t box_w,
+                           const char *str, uint16_t color, uint16_t bg_color, uint8_t size);
+
 #endif /* ILI9341_H */
